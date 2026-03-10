@@ -1,0 +1,453 @@
+# 🏦 Intelli-Credit — Complete Feature List
+
+> **AI-Powered Corporate Credit Appraisal Engine**  
+> A production-grade, end-to-end automated system for corporate loan appraisal.
+
+---
+
+## 🗺️ System Overview
+
+Intelli-Credit is a **7-stage pipeline** delivered via a Streamlit web dashboard. Each stage unlocks the next, ensuring structured flow from document upload to the final PDF report.
+
+```
+Stage 1: Document Upload
+   ↓
+Stage 2: Financial Analysis & Scoring
+   ↓
+Stage 3: Research Intelligence
+   ↓
+Stage 4: Fraud Detection
+   ↓
+Stage 5: Qualitative Insights Portal
+   ↓
+Stage 6: Loan Recommendation Engine
+   ↓
+Stage 7: AI Explainability & CAM PDF
+```
+
+---
+
+## 📂 Stage 1 — Document Upload & Ingestion
+
+**Module:** `ingestion/`  
+**UI:** [dashboard/upload_ui.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/upload_ui.py)
+
+### 1.1 Multi-Document PDF Upload
+- Accepts **Balance Sheet**, **Profit & Loss Statement**, **GST Returns (GSTR-2A / GSTR-3B)**, **Bank Statements**, and **ITR (Income Tax Return)** in PDF format.
+- Supports drag-and-drop upload in Streamlit.
+
+### 1.2 PDF Parser ([pdf_parser.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/ingestion/pdf_parser.py))
+- Extracts raw text and structured tables from PDFs using **pdfplumber** and **camelot-py**.
+- Falls back to **pytesseract OCR** for scanned/image-based PDFs.
+- Handles multi-page documents and complex layouts.
+
+### 1.3 Financial Statement Extractor ([financial_extractor.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/ingestion/financial_extractor.py))
+- Parses **Balance Sheet** into structured DataFrames: assets, liabilities, equity.
+- Parses **Profit & Loss Statement**: revenue, COGS, EBITDA, depreciation, net profit.
+- Computes 3-year financial history for trend analysis.
+
+### 1.4 GST Reconciliation ([gst_reconciliation.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/ingestion/gst_reconciliation.py))
+- Compares **GSTR-2A** (auto-populated from suppliers) vs **GSTR-3B** (self-declared).
+- Flags Input Tax Credit (ITC) mismatches and discrepancies.
+- Generates a GST risk score based on variance percentage.
+
+### 1.5 Bank Statement Analyzer ([bank_analyzer.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/ingestion/bank_analyzer.py))
+- Computes **Average Bank Balance (ABB)** — mean closing balance.
+- Calculates **Credit Turnover** and **Debit Turnover**.
+- Detects **Cheque Bounces / Returns** using keyword matching (bounced, dishonoured, NACH return, etc.).
+- Detects **EMI / Loan Repayments** automatically.
+- Flags **Excess Cash Withdrawals** (threshold: >20% of debits = suspicious).
+- Performs **Bank ↔ GST Cross-Validation**: flags if bank credits exceed or fall short of GST-declared turnover beyond a configurable threshold.
+- Detects **Revenue Inflation Risk**: bank credits exceeding GST by >40% — signals circular deposits or undisclosed income.
+- Flags **Round-Number Deposits**: if >60% of credits are exact multiples of ₹1 lakh, signals fictitious credits.
+- Computes a **Bank Risk Score** (0–100) combining all signals.
+- Generates monthly summary breakdown (credits, debits, closing balance per month).
+
+### 1.6 ITR Parser ([itr_parser.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/ingestion/itr_parser.py))
+- Extracts income reported in Income Tax Returns for cross-validation with financials.
+
+### 1.7 Databricks Connector ([databricks_connector.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/ingestion/databricks_connector.py))
+- Optional cloud data ingestion via Databricks for enterprise-scale data pipelines.
+
+---
+
+## 📊 Stage 2 — Financial Analysis & Scoring
+
+**Module:** [analytics/financial_ratios.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/analytics/financial_ratios.py) + `scoring/`  
+**UI:** [dashboard/financial_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/financial_view.py)
+
+### 2.1 Financial Ratio Computation ([financial_ratios.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/analytics/financial_ratios.py))
+Computes a comprehensive scorecard of key financial ratios:
+
+| Ratio | Description |
+|-------|-------------|
+| **DSCR** | Debt Service Coverage Ratio — cash flow vs. debt obligations |
+| **D/E Ratio** | Debt-to-Equity — leverage measurement |
+| **Current Ratio** | Short-term liquidity |
+| **Quick Ratio** | Liquid assets vs. current liabilities |
+| **Interest Coverage Ratio (ICR)** | EBIT / Interest expense |
+| **Net Working Capital (NWC)** | Current assets – current liabilities |
+| **Net Profit Margin** | Net income / Revenue |
+| **EBITDA Margin** | Operating profitability |
+| **ROA** | Return on Assets |
+| **ROE** | Return on Equity |
+| **Asset Turnover** | Revenue / Total assets |
+| **Debt-to-Assets** | Total debt / Total assets |
+| **Revenue CAGR (3-Year)** | Compound annual growth rate of revenue |
+
+- Flags **Debt Service Risk** when DSCR < threshold.
+- Flags **Leverage Risk** when D/E > threshold.
+- Generates a formatted **scorecard DataFrame** for the dashboard and CAM.
+
+### 2.2 Five Cs Credit Scoring Model ([five_cs_model.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/five_cs_model.py))
+A classical, transparent, rule-based framework scoring each of the **Five Cs** on a 0–100 scale.
+
+| C | Weight | What it measures |
+|---|--------|-----------------|
+| **Character** | 25% | Years in business, litigation risk, news sentiment, regulatory compliance |
+| **Capacity** | 25% | DSCR, revenue CAGR, EBITDA margin, bank risk score |
+| **Capital** | 20% | D/E ratio, net worth, promoter stake % |
+| **Collateral** | 15% | Cover ratio, type (land/plant/stocks/guarantee), liquidity |
+| **Conditions** | 15% | Industry outlook, loan purpose risk, macro risk |
+
+**Output:**
+- **Composite Score** (0–100 weighted)
+- **Credit Grade**: AAA → AA → A → BBB → BB → B → CCC → CC → D
+- **Decision**: APPROVE (≥65) / CONDITIONAL (50–65) / REJECT (<50)
+- **Risk Category**: Low / Medium / High / Very High
+- **Human-readable explanation** with ASCII score bars and key driver warnings
+
+### 2.3 XGBoost ML Credit Risk Model ([ml_credit_model.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/ml_credit_model.py))
+A machine learning model built on **XGBoost** for Probability of Default (PD) prediction.
+
+**Feature Set (26 features):**
+- Financial ratios: Current Ratio, Quick Ratio, DSCR, D/E, ICR, Net Profit Margin, ROA, ROE, EBITDA Margin, Asset Turnover, Debt-to-Assets
+- Revenue signals: 3-Year CAGR, YoY growth
+- GST signals: ITC variance %, GST risk score
+- Bank signals: ABB, bounce count, cash withdrawal %, GST/bank variance %
+- Research signals: news sentiment, litigation risk score, regulatory compliance score
+- Company signals: years in business, promoter stake %
+- Five Cs component scores
+
+**Training:**
+- Trains on labelled loan performance data (default/performing).
+- Built-in synthetic dataset generator for demos (2,000 samples, domain-calibrated).
+- Handles class imbalance with `scale_pos_weight` (~5× for ~10% NPA rate).
+- Evaluation metrics: ROC-AUC, Average Precision, Precision, Recall, F1.
+
+**Hyperparameters:** 300 estimators, max depth 5, learning rate 0.05, subsample 0.8.
+
+**Output:**
+- [default_probability](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/ml_credit_model.py#432-435): Probability of Default (0.0–1.0)
+- [risk_category](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/five_cs_model.py#125-132): Low / Medium / High / Very High
+- [credit_score](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/five_cs_model.py#120-124): 0–100 combined score
+
+**Fallback:** Heuristic rule-based score when no trained model is available.
+**Persistence:** Save/load model to JSON; scaler saved via joblib.
+
+---
+
+## 🔍 Stage 3 — Research Intelligence
+
+**Module:** `research/`  
+**UI:** [dashboard/research_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/research_view.py)
+
+### 3.1 News Agent ([news_agent.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/research/news_agent.py))
+- Fetches news via **NewsAPI** + **Google News RSS** feed.
+- Classifies articles by type: fraud, bankruptcy, investigation, legal.
+- Computes **sentiment score** (–1 to +1).
+- Generates a **Negative News Score** (0–1) for use in scoring.
+- Flags: fraud articles, bankruptcy articles, investigation articles.
+
+### 3.2 Litigation Agent ([litigation_agent.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/research/litigation_agent.py))
+- Discovers court cases from **eCourts** portal and public web.
+- Tracks: total cases, pending cases, criminal proceedings, insolvency/NCLT cases.
+- Estimates **total claim amount** in ₹.
+- Computes **Litigation Risk Score** and risk level (LOW/MEDIUM/HIGH/CRITICAL).
+
+### 3.3 Regulatory Agent ([regulatory_agent.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/research/regulatory_agent.py))
+- Pulls **MCA21** filing status (Annual Returns, financial filing compliance).
+- Validates **DIN** (Director Identification Numbers) and **CIN** (Company ID).
+- Checks for **disqualified directors**.
+- Analyses **director networks**: flags if directors appear in multiple companies.
+- Checks for **open charges** on company assets.
+- Generates a **Compliance Score** (0–100).
+- Flags: `director_in_multiple_shell_companies`, `disqualified_director`, open charges.
+
+### 3.4 Research Orchestrator ([orchestrator.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/research/orchestrator.py))
+- Runs all three agents **in parallel** using `ThreadPoolExecutor` (3 threads).
+- Combines results into a unified **ResearchPackage**.
+- Computes **Composite Research Risk Score** (0–100):
+  - Litigation: 45% weight
+  - Regulatory: 30% weight
+  - News: 25% weight
+- Derives **Overall Risk Band**: LOW / MEDIUM / HIGH / CRITICAL (thresholds: 25/45/70).
+- Consolidates all alerts into a **Red Flags list** (deduplicated, human-readable).
+- Non-fatal error handling: agent failures are captured, pipeline continues.
+
+---
+
+## 🕵️ Stage 4 — Fraud Detection via Graph Analytics
+
+**Module:** [analytics/fraud_graph.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/analytics/fraud_graph.py) + [analytics/promoter_network.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/analytics/promoter_network.py)  
+**UI:** [dashboard/graph_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/graph_view.py)
+
+### 4.1 Transaction Fraud Graph ([fraud_graph.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/analytics/fraud_graph.py))
+Builds a **directed, weighted transaction graph** (nodes = companies/GSTINs, edges = invoice flows) and applies three complementary algorithms:
+
+#### Algorithm 1: Tarjan's SCC (Strongly Connected Components)
+- Custom iterative implementation (avoids Python recursion limits).
+- Identifies clusters of companies that mutually transact — classic circular-trading pattern.
+- Time complexity: O(V + E).
+
+#### Algorithm 2: Johnson's Cycle Enumeration
+- Via `networkx.simple_cycles` — finds all elementary directed cycles up to configurable length (default 6).
+- Returns cycles in closed form: `["A", "B", "C", "A"]`.
+
+#### Algorithm 3: PageRank Centrality
+- Edge weights (invoice values) used as PageRank weights.
+- Identifies **dominant hub entities** — companies central to the transaction network.
+- Top-N dominant nodes returned (default 5).
+
+#### Shell Company Detection
+- Flags companies with high **in-flow but zero/minimal out-flow** (in/out ratio > 5×).
+- Characteristic of invoice aggregators and layering entities.
+
+#### Fraud Scoring Model (0–1 scale)
+| Signal | Contribution |
+|--------|-------------|
+| Each circular cycle detected | +0.20 (cap 0.60) |
+| Each suspicious SCC (≥3 nodes) | +0.15 (cap 0.30) |
+| Each shell candidate | +0.05 (cap 0.20) |
+| Dominant node inside a ring | +0.10 bonus |
+
+**Fraud Risk Labels:** LOW (<0.15) → MODERATE (0.15–0.40) → HIGH (0.40–0.70) → CRITICAL (≥0.70)
+
+#### Visualisation
+- **Interactive HTML graph** via `pyvis`: colour-coded nodes (red = ring, amber = dominant, purple = ring+dominant, orange = shell, blue = normal), sized by PageRank.
+- **Static matplotlib figure**: for embedding in reports.
+
+### 4.2 Promoter Network Analysis ([promoter_network.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/analytics/promoter_network.py))
+- **DIN-based director relationship graph**: maps directors across companies.
+- Identifies promoters with connections to flagged or shell companies.
+
+### 4.3 Anomaly Detection ([anomaly_detection.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/analytics/anomaly_detection.py))
+- **Z-Score analysis** on financial time-series data: flags statistical outliers.
+- **Isolation Forest** ML algorithm: detects anomalies in multi-dimensional financial data.
+- Applicable to revenue, EBITDA, cash flow trends.
+
+---
+
+## 🧠 Stage 5 — Primary Insights (Qualitative Input Portal)
+
+**Module:** [scoring/qualitative_adjuster.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/qualitative_adjuster.py)  
+**UI:** [dashboard/qualitative_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/qualitative_view.py)
+
+### 5.1 Credit Officer Notes Portal
+- Credit officers enter **free-form field notes** (factory visit, management interview, collateral inspection reports, channel checks).
+- AI processes these notes and generates structured Five Cs score adjustments.
+
+### 5.2 Rule-Based Signal Extraction
+- ~40 pre-built regex patterns covering positive and negative signals across all Five Cs.
+- Examples detected:
+  - *"Promoter appears transparent"* → +5 to Character
+  - *"Factory running at full capacity"* → +8 to Capacity
+  - *"Previous default detected"* → –10 to Character
+  - *"Collateral already pledged"* → –8 to Collateral
+  - *"GST notice issued"* → –9 to Conditions
+  - *"Key customer lost"* → –8 to Capacity
+- Each signal has a severity level: low / medium / high / critical.
+- Delta clamped to ±20 per component (prevents runaway adjustments).
+
+### 5.3 LLM Enhancement (Optional)
+- Optionally calls **OpenAI GPT-4o-mini** or **Gemini Flash** for richer semantic analysis.
+- Returns structured JSON: `{"adjustments": [...], "summary": "..."}`.
+- Merged with rule-based output.
+- Graceful fallback to rule-based summary if no LLM key available.
+
+### 5.4 Score Adjustment Output
+- `score_deltas`: dict of Five C component adjustments (e.g., `{"character": +5, "capacity": -8}`)
+- [adjusted_five_cs()](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/qualitative_adjuster.py#165-172): applies deltas to base Five Cs scores, clamped to [0, 100].
+- `risk_signals`: structured list of detected signals with component, severity, delta, description.
+- AI-generated or rule-based **professional summary text**.
+
+---
+
+## 💰 Stage 6 — Loan Recommendation Engine
+
+**Module:** [scoring/loan_recommender.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/loan_recommender.py)  
+**UI:** [dashboard/recommendation_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/recommendation_view.py)
+
+### 6.1 Hard Rejection Checks
+Automatic REJECT if any of the following:
+- Fraud Score ≥ 0.65 (circular trading suspected)
+- Five Cs score < 45
+- DSCR < 1.10x (minimum debt service capacity)
+- ML default probability > 60%
+- Very High risk + Five Cs < 55
+
+### 6.2 Capacity-Based Limit Computation
+- `capacity_limit = EBITDA × 4 × DSCR_scalar`
+- DSCR scalar = [min(1.0, (DSCR – 1.0) / 0.50)](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/analytics/fraud_graph.py#543-557) — scales down if DSCR is borderline.
+
+### 6.3 Collateral-Based Limit
+- `collateral_limit = collateral_value / 1.33` (33% security haircut → 75% advance rate).
+
+### 6.4 Final Recommended Limit
+- [min(requested_amount, capacity_limit, collateral_limit)](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/analytics/fraud_graph.py#543-557) — most conservative.
+- Qualitative adjustment: ±0.5% of limit per qualitative net delta point.
+- Rounded to nearest ₹1 lakh.
+
+### 6.5 Risk-Based Interest Rate Pricing
+| Risk Category | Spread over Base (9.5%) | All-in Rate |
+|---------------|------------------------|-------------|
+| Low           | +0.50%                 | 10.00%      |
+| Medium        | +1.50%                 | 11.00%      |
+| High          | +3.00%                 | 12.50%      |
+| Very High     | +5.00%                 | 14.50%      |
+
+- Additional **+0.50%** if fraud score > 0.30.
+- Additional **+0.25%** if D/E > 3.0.
+
+### 6.6 Tenor Recommendation
+| Risk Category | Tenor     |
+|---------------|-----------|
+| Low           | 84 months (7 years) |
+| Medium        | 60 months (5 years) |
+| High          | 36 months (3 years) |
+| Very High     | 24 months (2 years) |
+
+### 6.7 Decision Output
+- **APPROVE** — All clear.
+- **APPROVE_WITH_CONDITIONS** — When Five Cs score 45–65.
+- **REJECT** — Hard rejection with full rationale.
+
+### 6.8 Conditions Precedent (auto-generated)
+When APPROVE_WITH_CONDITIONS:
+- Personal guarantees from all promoters/directors.
+- First/exclusive charge on financed assets.
+- Quarterly DSCR monitoring (if borderline DSCR).
+- No additional borrowings without consent (if D/E > 3).
+- Quarterly GST reconciliation submissions (if fraud score > 0.20).
+- Quarterly CA audits (if High risk).
+- Life insurance assignment of key promoters.
+
+---
+
+## 🔬 Stage 7 — AI Explainability & CAM Generation
+
+**Module:** [scoring/explainability.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/explainability.py) + [reporting/cam_generator.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/reporting/cam_generator.py)  
+**UI:** [dashboard/shap_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/shap_view.py)
+
+### 7.1 SHAP Explainability ([explainability.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/scoring/explainability.py))
+- **SHAP Waterfall Plot**: shows contribution of each feature to the final credit decision.
+- **SHAP Summary Plot**: global feature importance across the loan portfolio.
+- **Natural Language Summary**: converts SHAP values into plain-English explanations of the credit decision.
+  - e.g., "The primary risk driver is a DSCR of 1.05x, below the comfortable threshold. Mitigating factors include strong promoter stake and low litigation risk."
+- Identifies **Top Risk Drivers** and **Top Mitigating Factors**.
+- Source attribution: XGBoost model SHAP or heuristic fallback.
+
+### 7.2 Credit Appraisal Memo (CAM) PDF Generator ([cam_generator.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/reporting/cam_generator.py))
+Generates a **professional, bank-grade PDF** using Jinja2 templating + WeasyPrint rendering.
+
+**7 Sections in the CAM:**
+1. **Executive Summary** — Grade, decision, credit score, key alerts.
+2. **Company Overview** — Name, CIN, GSTIN, industry, constitution, promoters, vintage, loan purpose.
+3. **Financial Analysis** — Complete ratio scorecard table, GST summary, Bank statement summary.
+4. **Research Findings** — News sentiment, litigation cases, regulatory flags, red flags list.
+5. **Fraud Detection Insights** — Fraud score, circular trading rings, dominant entities, shell candidates.
+6. **Credit Score Explanation** — Five Cs breakdown with scores, SHAP natural language summary, ML default probability.
+7. **Loan Recommendation** — Final decision, recommended limit (in ₹ Cr), interest rate, tenor, conditions precedent, rejection reasons.
+
+**CAM Features:**
+- A4 paginated PDF with professional styling.
+- Auto-stamped with date, time, credit officer name, app version.
+- Saved to `reports_output/` directory with timestamped filename.
+- Downloadable from Streamlit UI as a single click.
+- Falls back to HTML output if WeasyPrint unavailable.
+
+---
+
+## 🖥️ Dashboard & UI Features
+
+**Module:** `dashboard/` | **Entry Point:** [app.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/app.py)
+
+### Pipeline Progress Sidebar
+- Real-time ✅/⏳ status tracker for all 7 stages in the sidebar.
+- Stages unlock sequentially — user cannot skip steps.
+- Disclaimer banner for authorised credit professionals only.
+
+### Premium Streamlit UI
+- Inter/Segoe UI font, gradient hero banner (navy to sky blue).
+- Dark sidebar (`#0f172a`), metric labels in steel blue (`#94a3b8`).
+
+### Individual Dashboard Views
+| View | Module |
+|------|--------|
+| Upload & Ingestion | [upload_ui.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/upload_ui.py) |
+| Financial Ratios & Scoring | [financial_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/financial_view.py) |
+| Research Intelligence | [research_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/research_view.py) |
+| Fraud Graph Visualisation | [graph_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/graph_view.py) |
+| Qualitative Input Portal | [qualitative_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/qualitative_view.py) |
+| Loan Recommendation | [recommendation_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/recommendation_view.py) |
+| SHAP Explainability & CAM | [shap_view.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/dashboard/shap_view.py) |
+
+---
+
+## ⚙️ Configuration & Infrastructure
+
+**Module:** [config/settings.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/config/settings.py)
+
+### Environment-Based Configuration (Pydantic-Settings)
+- `OPENAI_API_KEY` — For GPT-4o qualitative analysis.
+- `GEMINI_API_KEY` — For Gemini Flash qualitative analysis.
+- `NEWS_API_KEY` — For real-time news fetching.
+- All thresholds configurable:
+  - `DSCR_MIN` (default: 1.20)
+  - `DE_RATIO_MAX` (default: 3.0)
+  - `SCORE_GOOD` (default: 65)
+  - `SCORE_FAIR` (default: 50)
+- `XGBoost_MODEL_PATH` — Path to saved ML model.
+- `CAM_TEMPLATE_PATH` — Jinja2 HTML template path.
+- `REPORT_OUTPUT_DIR` — PDF output directory.
+- `APP_VERSION` — Shown in UI and CAM.
+
+---
+
+## 🧪 Testing Infrastructure
+
+**Module:** `tests/`
+
+- **pytest** framework with [conftest.py](file:///c:/Users/KEERTHI/.gemini/antigravity/scratch/intelli_credit/conftest.py) fixtures.
+- Unit tests for all modules: ingestion, analytics, scoring, research, reporting.
+- Synthetic dataset for ML model testing (no real data required).
+- Test coverage across: ratio computation, Five Cs scoring, fraud detection, bank analysis, GST reconciliation, CAM generation, qualitative adjuster.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Web UI | **Streamlit** |
+| ML Model | **XGBoost** + scikit-learn |
+| Explainability | **SHAP** |
+| Graph Analytics | **NetworkX** |
+| PDF Parsing | **pdfplumber**, **camelot-py**, **pytesseract** |
+| PDF Generation | **Jinja2** + **WeasyPrint** |
+| Configuration | **Pydantic-Settings** |
+| AI/LLM | **OpenAI GPT-4o** / **Gemini 1.5 Flash** |
+| Data Processing | **Pandas**, **NumPy** |
+| Visualisation | **matplotlib**, **pyvis** |
+| Language | **Python 3.11+** |
+
+---
+
+## 🔐 Compliance Notice
+
+> This tool is designed to **assist** credit officers — not replace their judgment.  
+> All AI-generated outputs must be reviewed and signed off by a qualified credit professional before any lending decision is made. Outputs are not legal or financial advice.
+
+---
+
+*MIT License © 2025 | Intelli-Credit v1.0*

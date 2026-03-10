@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Stage 4 – Fraud Detection | Intelli-Credit</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Inter,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:#1e293b;padding:1.5rem 1rem;border-right:1px solid #334155}
+  .sidebar h3{font-size:.85rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+  .step{display:flex;align-items:center;gap:.5rem;padding:.4rem .6rem;border-radius:6px;font-size:.875rem;margin-bottom:.25rem}
+  .step.active{background:#0ea5e920;color:#38bdf8;font-weight:600}
+  .step.done{color:#86efac}
+  .step.pending{color:#64748b}
+  .main{margin-left:240px;padding:2rem 2.5rem}
+  .hero{background:linear-gradient(135deg,#1e3a5f 0%,#0ea5e9 100%);border-radius:12px;padding:1.5rem 2rem;margin-bottom:2rem}
+  .hero h1{font-size:1.9rem;font-weight:700}
+  .hero p{margin-top:.4rem;opacity:.9}
+  .section-title{font-size:1.3rem;font-weight:700;color:#f1f5f9;margin-bottom:1.2rem}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+  .metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+  .metric{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:1.2rem 1rem;text-align:center}
+  .metric .label{font-size:.75rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+  .metric .value{font-size:1.5rem;font-weight:700;color:#f1f5f9}
+  .tabs{display:flex;gap:.5rem;margin-bottom:1.5rem}
+  .tab{padding:.5rem 1.25rem;border-radius:8px;cursor:pointer;font-size:.875rem;font-weight:500;border:1px solid #334155;background:#1e293b;color:#94a3b8}
+  .tab.active{background:#dc262620;border-color:#dc262660;color:#f87171;font-weight:600}
+  .tab.tab2.active{background:#0ea5e920;border-color:#0ea5e960;color:#38bdf8}
+  .alert-warn{background:#ca8a0420;border:1px solid #ca8a0440;border-radius:8px;padding:.75rem 1rem;margin-bottom:.75rem;font-size:.875rem;color:#fde68a}
+  .alert-ok{background:#16a34a20;border:1px solid #16a34a40;border-radius:8px;padding:.75rem 1rem;margin-bottom:.75rem;font-size:.875rem;color:#86efac}
+  .gauge-wrap{display:flex;align-items:center;gap:2rem;margin-top:1rem}
+  .gauge{position:relative;width:120px;height:120px}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+  .gauge-num{font-size:1.6rem;font-weight:700;color:#f87171}
+  .gauge-lbl{font-size:.65rem;color:#94a3b8}
+  /* Pseudo graph using CSS nodes */
+  .graph-area{background:#0f172a;border-radius:10px;padding:1.5rem;min-height:380px;position:relative;overflow:hidden}
+  .node{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;text-align:center;z-index:2}
+  .node-normal{background:#1e3a5f;border:2px solid #0ea5e9;color:#38bdf8;width:64px;height:64px}
+  .node-shell{background:#7c1d1d;border:2px solid #ef4444;color:#fca5a5;width:64px;height:64px}
+  .node-ring{background:#78350f;border:2px solid #f59e0b;color:#fde68a;width:72px;height:72px}
+  svg.edges{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1}
+  .legend-row{display:flex;gap:1.5rem;margin-top:1rem;flex-wrap:wrap}
+  .legend-item{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:#94a3b8}
+  .legend-dot{width:12px;height:12px;border-radius:50%}
+  .promoter-row{display:flex;align-items:center;background:#0f172a;border-radius:8px;padding:.75rem 1rem;margin-bottom:.5rem;gap:1rem}
+  .promo-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1e3a5f,#0ea5e9);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.9rem;flex-shrink:0}
+  .promo-name{font-size:.9rem;font-weight:600;color:#f1f5f9}
+  .promo-meta{font-size:.75rem;color:#64748b}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+  hr{border:0;height:1px;background:linear-gradient(to right,transparent,#0ea5e950,transparent);margin:1.5rem 0}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <img src="https://placehold.co/220x52/0f172a/38bdf8?text=Intelli-Credit" style="width:100%;border-radius:8px;margin-bottom:1rem"/>
+  <hr style="border-color:#334155;margin:0 0 1rem"/>
+  <h3>🚦 Pipeline Progress</h3>
+  <div class="step done">✅ 1. Document Upload</div>
+  <div class="step done">✅ 2. Financials & Scoring</div>
+  <div class="step done">✅ 3. Research Intelligence</div>
+  <div class="step active">⏳ 4. Fraud Detection</div>
+  <div class="step pending">⏳ 5. Primary Insights</div>
+  <div class="step pending">⏳ 6. Loan Recommendation</div>
+  <div class="step pending">⏳ 7. AI Explainability & CAM</div>
+</div>
+
+<div class="main">
+  <div class="hero">
+    <h1>🏦 Intelli-Credit Appraisal Pipeline</h1>
+    <p>Rajan Textiles Pvt Ltd &nbsp;|&nbsp; 342 GST Transactions Analysed</p>
+  </div>
+
+  <div class="section-title">🕸️ Stage 4 — Network Graph & Fraud Detection</div>
+
+  <div class="metrics-row">
+    <div class="metric"><div class="label">Nodes (GSTINs)</div><div class="value">28</div></div>
+    <div class="metric"><div class="label">Edges (Transactions)</div><div class="value">342</div></div>
+    <div class="metric"><div class="label">Circular Rings</div><div class="value" style="color:#f87171">2</div></div>
+    <div class="metric"><div class="label">Shell Candidates</div><div class="value" style="color:#fde68a">1</div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active">🔴 Circular Trading</div>
+    <div class="tab tab2">👤 Promoter Network</div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert-warn">⚠ 2 circular billing rings detected involving GSTINs: 27AAFCX7821Q1ZP, 24BBBCA0012R1Z3</div>
+  <div class="alert-warn">⚠ Shell entity candidate: 36ZZZZZ0000Z1ZZ — Zero employees, zero P&L filing, high invoice value ₹3.8 Cr</div>
+
+  <!-- Gauge + Graph -->
+  <div class="card">
+    <div style="font-size:1rem;font-weight:600;margin-bottom:1rem">📊 Fraud Risk Score &amp; Transaction Graph</div>
+    <div style="display:flex;align-items:flex-start;gap:2rem">
+      <!-- Gauge -->
+      <div style="text-align:center;flex-shrink:0">
+        <div style="font-size:.8rem;color:#94a3b8;margin-bottom:.75rem">Fraud Risk Score</div>
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="10"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#f87171" stroke-width="10"
+            stroke-dasharray="314" stroke-dashoffset="220" stroke-linecap="round"
+            transform="rotate(-90 60 60)"/>
+          <text x="60" y="55" text-anchor="middle" fill="#f87171" font-size="20" font-weight="bold">29</text>
+          <text x="60" y="72" text-anchor="middle" fill="#64748b" font-size="9">/100</text>
+        </svg>
+        <div style="font-size:.75rem;color:#fde68a;margin-top:.4rem;font-weight:600">⚠️ Moderate Risk</div>
+      </div>
+
+      <!-- Interactive Graph (CSS/SVG mock) -->
+      <div style="flex:1">
+        <div class="graph-area" style="height:320px">
+          <svg class="edges" viewBox="0 0 700 300" preserveAspectRatio="none">
+            <!-- edges -->
+            <line x1="350" y1="150" x2="160" y2="60" stroke="#0ea5e9" stroke-width="1.5" opacity=".5"/>
+            <line x1="350" y1="150" x2="200" y2="220" stroke="#0ea5e9" stroke-width="1.5" opacity=".5"/>
+            <line x1="350" y1="150" x2="530" y2="80" stroke="#0ea5e9" stroke-width="1.5" opacity=".5"/>
+            <line x1="350" y1="150" x2="560" y2="240" stroke="#0ea5e9" stroke-width="1.5" opacity=".5"/>
+            <line x1="350" y1="150" x2="100" y2="160" stroke="#0ea5e9" stroke-width="1.5" opacity=".5"/>
+            <!-- Ring edges (yellow) -->
+            <line x1="160" y1="60" x2="100" y2="160" stroke="#f59e0b" stroke-width="2" opacity=".8"/>
+            <line x1="100" y1="160" x2="200" y2="220" stroke="#f59e0b" stroke-width="2" opacity=".8"/>
+            <line x1="200" y1="220" x2="160" y2="60" stroke="#f59e0b" stroke-width="2" opacity=".8" stroke-dasharray="6 4"/>
+            <!-- Shell edge -->
+            <line x1="530" y1="80" x2="620" y2="100" stroke="#ef4444" stroke-width="2" opacity=".7" stroke-dasharray="4 3"/>
+          </svg>
+          <!-- Nodes -->
+          <div class="node node-ring" style="left:310px;top:115px">Rajan<br/>Textiles</div>
+          <div class="node node-ring" style="left:125px;top:30px">GSTIN<br/>…7821Q</div>
+          <div class="node node-ring" style="left:55px;top:125px">GSTIN<br/>…0012R</div>
+          <div class="node node-ring" style="left:160px;top:188px">GSTIN<br/>…4418X</div>
+          <div class="node node-normal" style="left:495px;top:48px">Vendor<br/>A</div>
+          <div class="node node-shell" style="left:582px;top:70px">⚠️<br/>Shell</div>
+          <div class="node node-normal" style="left:520px;top:205px">Vendor<br/>B</div>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Circular Ring</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#0ea5e9"></div> Normal Entity</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div> Shell Candidate</div>
+          <div class="legend-item" style="color:#64748b;font-size:.72rem">Dashed = Suspicious flow</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Promoter Network -->
+  <div class="card">
+    <div style="font-size:1rem;font-weight:600;margin-bottom:1rem">👤 Promoter Network Map</div>
+    <div class="promoter-row">
+      <div class="promo-avatar">RK</div>
+      <div>
+        <div class="promo-name">Rajesh Kumar (MD)</div>
+        <div class="promo-meta">DIN: 01234567 &nbsp;·&nbsp; 3 directorships &nbsp;·&nbsp; No defaults &nbsp;·&nbsp; <span style="color:#86efac">✅ Clean</span></div>
+      </div>
+    </div>
+    <div class="promoter-row">
+      <div class="promo-avatar">MK</div>
+      <div>
+        <div class="promo-name">Meena Kumar (Director)</div>
+        <div class="promo-meta">DIN: 07654321 &nbsp;·&nbsp; 1 directorship &nbsp;·&nbsp; No defaults &nbsp;·&nbsp; <span style="color:#86efac">✅ Clean</span></div>
+      </div>
+    </div>
+    <div class="promoter-row">
+      <div class="promo-avatar" style="background:linear-gradient(135deg,#7c1d1d,#ef4444)">AS</div>
+      <div>
+        <div class="promo-name">Arvind Shah (ex-Director, resigned FY22)</div>
+        <div class="promo-meta">DIN: 04498812 &nbsp;·&nbsp; 2 other companies &nbsp;·&nbsp; <span style="color:#fde68a">⚠️ One company struck off by MCA</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

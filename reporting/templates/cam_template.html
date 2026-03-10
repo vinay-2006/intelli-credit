@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Appraisal Memo – {{ company_name }}</title>
+  <style>
+    /* ──────────────────────────────────────────────────────
+       BASE
+    ────────────────────────────────────────────────────── */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif;
+      font-size: 9.5pt;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.6;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       WEASYPRINT PAGE SETUP
+    ────────────────────────────────────────────────────── */
+    @page {
+      size: A4;
+      margin: 18mm 14mm 22mm 14mm;
+
+      @top-center {
+        content: "CREDIT APPRAISAL MEMO  |  CONFIDENTIAL";
+        font-size: 7pt;
+        color: #94a3b8;
+        letter-spacing: 0.12em;
+        font-family: 'Inter', sans-serif;
+      }
+
+      @bottom-left {
+        content: "{{ company_name }}  –  Prepared by {{ prepared_by }}";
+        font-size: 7pt;
+        color: #94a3b8;
+        font-family: 'Inter', sans-serif;
+      }
+
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-size: 7pt;
+        color: #94a3b8;
+        font-family: 'Inter', sans-serif;
+      }
+    }
+
+    @page :first {
+      @top-center {
+        content: none;
+      }
+    }
+
+    /* ──────────────────────────────────────────────────────
+       COVER / HEADER
+    ────────────────────────────────────────────────────── */
+    .cam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 4px solid #1b3d6e;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+    }
+
+    .cam-header .brand {
+      font-size: 22pt;
+      font-weight: 800;
+      color: #1b3d6e;
+      letter-spacing: -0.03em;
+    }
+
+    .cam-header .brand span {
+      color: #3b82f6;
+    }
+
+    .cam-header .doc-meta {
+      text-align: right;
+      font-size: 8pt;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .cam-header .doc-meta strong {
+      color: #1e293b;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       DECISION BANNER
+    ────────────────────────────────────────────────────── */
+    .decision-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+
+    .decision-APPROVE {
+      background: #dcfce7;
+      border-left: 6px solid #16a34a;
+      color: #14532d;
+    }
+
+    .decision-CONDITIONAL {
+      background: #fef9c3;
+      border-left: 6px solid #ca8a04;
+      color: #713f12;
+    }
+
+    .decision-REJECT {
+      background: #fee2e2;
+      border-left: 6px solid #dc2626;
+      color: #7f1d1d;
+    }
+
+    .decision-NA {
+      background: #f1f5f9;
+      border-left: 6px solid #94a3b8;
+      color: #334155;
+    }
+
+    .decision-banner .dec-label {
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.8;
+    }
+
+    .decision-banner .dec-text {
+      font-size: 15pt;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .decision-banner .grade-badge {
+      font-size: 26pt;
+      font-weight: 900;
+      opacity: 0.9;
+    }
+
+    .decision-banner .pd-badge {
+      text-align: right;
+      font-size: 8.5pt;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       SECTION HEADINGS
+    ────────────────────────────────────────────────────── */
+    h1 {
+      font-size: 12pt;
+      font-weight: 700;
+      color: #1b3d6e;
+      border-left: 4px solid #3b82f6;
+      padding-left: 8px;
+      margin: 18px 0 10px;
+      page-break-after: avoid;
+    }
+
+    h2 {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #334155;
+      margin: 12px 0 6px;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: #475569;
+      margin: 8px 0 4px;
+    }
+
+    p {
+      margin: 4px 0 8px;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       INFO GRIDS
+    ────────────────────────────────────────────────────── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px 10px;
+      margin-bottom: 12px;
+    }
+
+    .info-grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .info-grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .info-cell {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 6px 8px;
+    }
+
+    .info-cell .label {
+      font-size: 7pt;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+
+    .info-cell .value {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 9.5pt;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       TABLES
+    ────────────────────────────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 14px;
+      font-size: 9pt;
+    }
+
+    thead tr {
+      background: #1b3d6e;
+      color: #fff;
+    }
+
+    thead th {
+      padding: 7px 9px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 8.5pt;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f1f5f9;
+    }
+
+    tbody td {
+      padding: 5px 9px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tbody tr:hover {
+      background: #e0f2fe;
+    }
+
+    /* Status chips */
+    .chip-good {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .chip-fair {
+      color: #a16207;
+      font-weight: 700;
+    }
+
+    .chip-poor {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .chip-na {
+      color: #64748b;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       FIVE-Cs SCORE CARDS
+    ────────────────────────────────────────────────────── */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .score-card {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .score-card .c-label {
+      font-size: 7.5pt;
+      color: #1d4ed8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .score-card .c-score {
+      font-size: 22pt;
+      font-weight: 900;
+      color: #1e3a8a;
+      line-height: 1.1;
+    }
+
+    .score-card .c-bar-wrap {
+      height: 4px;
+      background: #bfdbfe;
+      border-radius: 2px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .score-card .c-bar {
+      height: 100%;
+      border-radius: 2px;
+      background: #3b82f6;
+    }
+
+    .composite-score-box {
+      background: linear-gradient(135deg, #1b3d6e, #1d4ed8);
+      color: white;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0;
+    }
+
+    .composite-score-box .cs-label {
+      font-size: 8.5pt;
+      opacity: 0.8;
+    }
+
+    .composite-score-box .cs-value {
+      font-size: 32pt;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .composite-score-box .cs-sub {
+      font-size: 8pt;
+      opacity: 0.75;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       FRAUD SECTION
+    ────────────────────────────────────────────────────── */
+    .fraud-meter {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 8px 0;
+    }
+
+    .fraud-score-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .fraud-LOW {
+      background: #dcfce7;
+      color: #15803d;
+      border: 3px solid #16a34a;
+    }
+
+    .fraud-MODERATE {
+      background: #fef9c3;
+      color: #a16207;
+      border: 3px solid #ca8a04;
+    }
+
+    .fraud-HIGH {
+      background: #ffedd5;
+      color: #c2410c;
+      border: 3px solid #ea580c;
+    }
+
+    .fraud-CRITICAL {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 3px solid #dc2626;
+    }
+
+    .fraud-meter .fraud-detail {
+      flex: 1;
+    }
+
+    .fraud-meter .fraud-risk-label {
+      font-size: 11pt;
+      font-weight: 700;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       FLAG / ALERT LISTS
+    ────────────────────────────────────────────────────── */
+    .flag-list {
+      list-style: none;
+      padding: 0;
+      margin: 6px 0;
+    }
+
+    .flag-list li {
+      background: #fff7ed;
+      border-left: 3px solid #f97316;
+      padding: 5px 8px;
+      margin: 3px 0;
+      border-radius: 0 4px 4px 0;
+      font-size: 8.5pt;
+    }
+
+    .risk-list {
+      list-style: none;
+      padding: 0;
+      margin: 6px 0;
+    }
+
+    .risk-list li {
+      padding: 4px 8px;
+      margin: 3px 0;
+      border-radius: 4px;
+      font-size: 8.5pt;
+    }
+
+    .risk-list li.risk-up {
+      background: #fee2e2;
+      border-left: 3px solid #dc2626;
+      color: #7f1d1d;
+    }
+
+    .risk-list li.risk-down {
+      background: #dcfce7;
+      border-left: 3px solid #16a34a;
+      color: #14532d;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       NL EXPLANATION BOX
+    ────────────────────────────────────────────────────── */
+    .nl-box {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      font-size: 9.5pt;
+      line-height: 1.65;
+      color: #0c4a6e;
+    }
+
+    .nl-box strong {
+      color: #0369a1;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       RECOMMENDATION / CONDITIONS
+    ────────────────────────────────────────────────────── */
+    .rec-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      font-size: 9.5pt;
+      white-space: pre-wrap;
+    }
+
+    .rec-box.approve {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .rec-box.reject {
+      border-color: #dc2626;
+      background: #fff5f5;
+    }
+
+    .rec-box.cond {
+      border-color: #ca8a04;
+      background: #fefce8;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       PRO-TIP / NOTICE BOXES
+    ────────────────────────────────────────────────────── */
+    .notice {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 8.5pt;
+      color: #1e40af;
+      margin: 6px 0;
+    }
+
+    .notice.warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .notice.danger {
+      background: #fff5f5;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       SUMMARY KPI ROW
+    ────────────────────────────────────────────────────── */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .kpi-card .kpi-label {
+      font-size: 7pt;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kpi-card .kpi-value {
+      font-size: 14pt;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .kpi-card .kpi-sub {
+      font-size: 7.5pt;
+      color: #64748b;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       PAGE BREAK HELPERS
+    ────────────────────────────────────────────────────── */
+    .page-break {
+      page-break-before: always;
+    }
+
+    .no-break {
+      page-break-inside: avoid;
+    }
+
+    .avoid-break-h {
+      page-break-before: avoid;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       FOOTER
+    ────────────────────────────────────────────────────── */
+    .cam-footer {
+      margin-top: 24px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+      font-size: 7pt;
+      color: #94a3b8;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    em {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    strong {
+      font-weight: 600;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+     HEADER
+═════════════════════════════════════════════════════════ -->
+  <div class="cam-header">
+    <div class="brand">🏦 Intelli<span>-Credit</span></div>
+    <div class="doc-meta">
+      <strong>CREDIT APPRAISAL MEMO</strong><br>
+      Prepared by: {{ prepared_by }}<br>
+      Date: {{ prepared_date }}<br>
+      Version: {{ app_version }}
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+     DECISION BANNER  (at-a-glance)
+═════════════════════════════════════════════════════════ -->
+  <div class="decision-banner decision-{{ decision | default('NA') }}">
+    <div>
+      <div class="dec-label">Credit Decision</div>
+      <div class="dec-text">{{ decision | default('N/A') }}</div>
+    </div>
+    <div class="grade-badge">{{ grade | default('—') }}</div>
+    <div class="pd-badge">
+      <div style="font-size:8pt;opacity:0.7;">Default Probability</div>
+      <div style="font-size:14pt;font-weight:800;">{{ ml.pd_pct | default('N/A') }}</div>
+      <div style="font-size:7.5pt;opacity:0.7;">{{ ml.risk_category | default('') }}</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+     §1  EXECUTIVE SUMMARY
+═════════════════════════════════════════════════════════ -->
+  <h1>1. Executive Summary</h1>
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Credit Score</div>
+      <div class="kpi-value">{{ five_cs.credit_score | default('N/A') }}</div>
+      <div class="kpi-sub">/ 100 · {{ five_cs.grade | default('N/A') }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Loan Amount</div>
+      <div class="kpi-value" style="font-size:11pt;">{{ company.loan_amount | default('N/A') }}</div>
+      <div class="kpi-sub">{{ company.loan_tenure | default('') }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Default Probability</div>
+      <div class="kpi-value">{{ ml.pd_pct | default('N/A') }}</div>
+      <div class="kpi-sub">{{ ml.risk_category | default('') }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Fraud Score</div>
+      <div class="kpi-value">{{ (fraud.fraud_score * 100) | int }}%</div>
+      <div class="kpi-sub">{{ fraud_risk_label }}</div>
+    </div>
+  </div>
+
+  {% if shap.natural_language_summary %}
+  <div class="nl-box">
+    🤖 <strong>AI Summary:</strong>&nbsp; {{ shap.natural_language_summary }}
+  </div>
+  {% endif %}
+
+  {% if red_flags %}
+  <div class="notice warn">
+    ⚠ <strong>{{ red_flags | length }} Red Flag(s) Identified:</strong>
+    {% for flag in red_flags[:5] %}<br>&nbsp;&nbsp;• {{ flag }}{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if debt_service_risk %}
+  <div class="notice danger">⚠ DSCR is below minimum threshold — debt service risk detected.</div>
+  {% endif %}
+  {% if leverage_risk %}
+  <div class="notice danger">⚠ Leverage (D/E ratio) exceeds the acceptable cap — leverage risk detected.</div>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════
+     §2  COMPANY OVERVIEW
+═════════════════════════════════════════════════════════ -->
+  <h1>2. Company Overview</h1>
+
+  <div class="info-grid">
+    <div class="info-cell">
+      <div class="label">Company Name</div>
+      <div class="value">{{ company.name }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">CIN</div>
+      <div class="value">{{ company.cin }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">GSTIN</div>
+      <div class="value">{{ company.gstin }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Industry / Sector</div>
+      <div class="value">{{ company.industry }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Constitution</div>
+      <div class="value">{{ company.constitution }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Vintage</div>
+      <div class="value">{{ company.vintage_years }} yr(s)</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Loan Amount</div>
+      <div class="value">{{ company.loan_amount }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Loan Tenure</div>
+      <div class="value">{{ company.loan_tenure }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Loan Purpose</div>
+      <div class="value">{{ company.loan_purpose }}</div>
+    </div>
+  </div>
+
+  {% if company.promoters %}
+  <h2>Promoter / Director Details</h2>
+  <ul style="margin-left:16px; font-size:9pt;">
+    {% for p in company.promoters %}<li>{{ p }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════
+     §3  FINANCIAL ANALYSIS
+═════════════════════════════════════════════════════════ -->
+  <h1 class="page-break">3. Financial Analysis</h1>
+
+  {% if key_ratios %}
+  <h2>Key Financial Ratios</h2>
+  <div class="info-grid info-grid-4">
+    {% if key_ratios.dscr is not none %}
+    <div class="info-cell">
+      <div class="label">DSCR</div>
+      <div
+        class="value {% if key_ratios.dscr >= 1.5 %}chip-good{% elif key_ratios.dscr >= 1.25 %}chip-fair{% else %}chip-poor{% endif %}">
+        {{ key_ratios.dscr | fmt_float(2) }}×
+      </div>
+    </div>
+    {% endif %}
+    {% if key_ratios.debt_to_equity is not none %}
+    <div class="info-cell">
+      <div class="label">Debt / Equity</div>
+      <div
+        class="value {% if key_ratios.debt_to_equity <= 1.5 %}chip-good{% elif key_ratios.debt_to_equity <= 3.0 %}chip-fair{% else %}chip-poor{% endif %}">
+        {{ key_ratios.debt_to_equity | fmt_float(2) }}×
+      </div>
+    </div>
+    {% endif %}
+    {% if key_ratios.current_ratio is not none %}
+    <div class="info-cell">
+      <div class="label">Current Ratio</div>
+      <div
+        class="value {% if key_ratios.current_ratio >= 1.5 %}chip-good{% elif key_ratios.current_ratio >= 1.0 %}chip-fair{% else %}chip-poor{% endif %}">
+        {{ key_ratios.current_ratio | fmt_float(2) }}×
+      </div>
+    </div>
+    {% endif %}
+    {% if key_ratios.interest_coverage is not none %}
+    <div class="info-cell">
+      <div class="label">Interest Coverage</div>
+      <div
+        class="value {% if key_ratios.interest_coverage >= 3.0 %}chip-good{% elif key_ratios.interest_coverage >= 1.5 %}chip-fair{% else %}chip-poor{% endif %}">
+        {{ key_ratios.interest_coverage | fmt_float(2) }}×
+      </div>
+    </div>
+    {% endif %}
+    {% if key_ratios.ebitda_margin is not none %}
+    <div class="info-cell">
+      <div class="label">EBITDA Margin</div>
+      <div
+        class="value {% if key_ratios.ebitda_margin >= 15 %}chip-good{% elif key_ratios.ebitda_margin >= 8 %}chip-fair{% else %}chip-poor{% endif %}">
+        {{ key_ratios.ebitda_margin | fmt_float(1) }}%
+      </div>
+    </div>
+    {% endif %}
+    {% if key_ratios.net_profit_margin is not none %}
+    <div class="info-cell">
+      <div class="label">Net Profit Margin</div>
+      <div class="value">{{ key_ratios.net_profit_margin | fmt_float(1) }}%</div>
+    </div>
+    {% endif %}
+    {% if key_ratios.roa is not none %}
+    <div class="info-cell">
+      <div class="label">Return on Assets</div>
+      <div class="value">{{ key_ratios.roa | fmt_float(1) }}%</div>
+    </div>
+    {% endif %}
+    {% if key_ratios.roe is not none %}
+    <div class="info-cell">
+      <div class="label">Return on Equity</div>
+      <div class="value">{{ key_ratios.roe | fmt_float(1) }}%</div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if financial_ratios %}
+  <h2>Full Ratio Scorecard</h2>
+  <table class="no-break">
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th>Value</th>
+        <th>Benchmark</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in financial_ratios %}
+      <tr>
+        <td>{{ row.Metric }}</td>
+        <td><strong>{{ row.Value }}</strong></td>
+        <td>{{ row.Benchmark }}</td>
+        <td class="
+        {%- if '✅' in row.Status -%}chip-good
+        {%- elif '⚠️' in row.Status or '⚠' in row.Status -%}chip-fair
+        {%- elif '❌' in row.Status -%}chip-poor
+        {%- else -%}chip-na{%- endif -%}">{{ row.Status }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p><em>Detailed financial ratio scorecard not available.</em></p>
+  {% endif %}
+
+  {% if gst_summary %}
+  <h2>GST Reconciliation Summary</h2>
+  <div class="info-grid">
+    {% for k, v in gst_summary.items() %}
+    <div class="info-cell">
+      <div class="label">{{ k | replace('_',' ') | title }}</div>
+      <div class="value">{{ v }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if bank_summary %}
+  <h2>Bank Statement Summary</h2>
+  <div class="info-grid info-grid-4">
+    {% for k, v in bank_summary.items() %}
+    <div class="info-cell">
+      <div class="label">{{ k | replace('_',' ') | title }}</div>
+      <div class="value">{{ v }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════
+     §4  RESEARCH FINDINGS
+═════════════════════════════════════════════════════════ -->
+  <h1 class="page-break">4. Research Findings</h1>
+
+  <div class="info-grid">
+    <div class="info-cell">
+      <div class="label">News Sentiment Score</div>
+      <div class="value">{{ research.negative_news_score | default('N/A') }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Litigation Cases</div>
+      <div class="value">{{ research.litigation_cases | default('N/A') }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Composite Risk Score</div>
+      <div class="value">{{ research.composite_risk_score | default('N/A') }}</div>
+    </div>
+  </div>
+
+  {% if research.news %}
+  <h2>4.1 News & Media Sentiment</h2>
+  <div class="info-grid">
+    <div class="info-cell">
+      <div class="label">Sentiment Score</div>
+      <div class="value">{{ research.news.get('sentiment_score', 'N/A') if research.news is mapping else 'N/A' }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Positive Articles</div>
+      <div class="value">{{ research.news.get('positive_count', 'N/A') if research.news is mapping else 'N/A' }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Negative Articles</div>
+      <div class="value">{{ research.news.get('negative_count', 'N/A') if research.news is mapping else 'N/A' }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if research.litigation %}
+  <h2>4.2 Litigation Intelligence</h2>
+  <div class="info-grid">
+    <div class="info-cell">
+      <div class="label">Risk Level</div>
+      <div class="value">{{ research.litigation.get('risk_level','N/A') if research.litigation is mapping else 'N/A' }}
+      </div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Cases Found</div>
+      <div class="value">{{ research.litigation.get('case_count','N/A') if research.litigation is mapping else 'N/A' }}
+      </div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Pending Cases</div>
+      <div class="value">{{ research.litigation.get('pending_count','N/A') if research.litigation is mapping else 'N/A'
+        }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if research.regulatory %}
+  <h2>4.3 Regulatory & Compliance</h2>
+  <div class="info-grid">
+    <div class="info-cell">
+      <div class="label">Compliance Score</div>
+      <div class="value">{{ research.regulatory.get('compliance_score','N/A') if research.regulatory is mapping else
+        'N/A' }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">GSTIN Valid</div>
+      <div class="value">{{ 'Yes' if research.regulatory.get('gst_valid') else 'No' }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="label">Open Charges</div>
+      <div class="value">{{ research.regulatory.get('open_charge_count','N/A') if research.regulatory is mapping else
+        'N/A' }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if research.regulatory_flags %}
+  <h3>Regulatory Flags</h3>
+  <ul class="flag-list">
+    {% for flag in research.regulatory_flags %}<li>{{ flag | replace('_',' ') | title }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if not research %}
+  <p><em>Research intelligence data not available.</em></p>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════
+     §5  FRAUD DETECTION INSIGHTS
+═════════════════════════════════════════════════════════ -->
+  <h1>5. Fraud Detection Insights</h1>
+
+  <div class="fraud-meter">
+    <div class="fraud-score-circle fraud-{{ fraud_risk_label }}">
+      <div style="font-size:14pt;">{{ (fraud.fraud_score * 100) | int }}%</div>
+      <div style="font-size:6.5pt; text-transform:uppercase;">Score</div>
+    </div>
+    <div class="fraud-detail">
+      <div class="fraud-risk-label">Fraud Risk: <strong>{{ fraud_risk_label }}</strong></div>
+      <div style="font-size:8.5pt; color:#64748b; margin-top:4px;">
+        Nodes: {{ fraud.total_nodes }} · Edges: {{ fraud.total_edges }} ·
+        {% if fraud.has_cycles %}<strong style="color:#dc2626;">⚠ Circular Trading Detected</strong>{% else %}No
+        Circular Trading{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if fraud.suspicious_cycles %}
+  <h2>Suspicious Circular Trading Patterns</h2>
+  <table class="no-break">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Transaction Cycle</th>
+        <th>Cycle Length</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cycle in fraud.suspicious_cycles[:8] %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ cycle | join(' → ') }}</td>
+        <td>{{ cycle | length - 1 }} hops</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if fraud.suspicious_cycles | length > 8 %}
+  <p><em>... and {{ (fraud.suspicious_cycles | length) - 8 }} more cycle(s) not shown.</em></p>
+  {% endif %}
+  {% endif %}
+
+  {% if fraud.dominant_entities %}
+  <h2>Dominant Entities (High PageRank)</h2>
+  <div class="info-grid">
+    {% for entity in fraud.dominant_entities[:6] %}
+    <div class="info-cell">
+      <div class="label">Entity {{ loop.index }}</div>
+      <div class="value">{{ entity }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if fraud.shell_candidates %}
+  <h2>Potential Shell / Aggregator Entities</h2>
+  <ul class="flag-list">
+    {% for entity in fraud.shell_candidates %}<li>{{ entity }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if fraud.flags %}
+  <h2>Fraud Flags</h2>
+  <ul class="flag-list">
+    {% for flag in fraud.flags %}<li>{{ flag }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if not fraud.suspicious_cycles and not fraud.dominant_entities and not fraud.flags %}
+  <div class="notice">No significant fraud indicators detected in the transaction network.</div>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════
+     §6  CREDIT SCORE EXPLANATION
+═════════════════════════════════════════════════════════ -->
+  <h1 class="page-break">6. Credit Score Explanation</h1>
+
+  <!-- Composite score hero -->
+  <div class="composite-score-box no-break">
+    <div>
+      <div class="cs-label">FIVE Cs COMPOSITE SCORE</div>
+      <div class="cs-value">{{ five_cs.credit_score | default('N/A') }}</div>
+      <div class="cs-sub">/ 100 · Grade {{ five_cs.grade }} · Risk: {{ five_cs.risk_category }}</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="cs-label">ML DEFAULT PROBABILITY</div>
+      <div style="font-size:24pt; font-weight:900;">{{ ml.pd_pct | default('N/A') }}</div>
+      <div class="cs-sub">{{ ml.risk_category | default('') }}</div>
+    </div>
+  </div>
+
+  <!-- Five Cs breakdown cards -->
+  {% if five_cs.breakdown %}
+  <h2>Five Cs Breakdown (weights: C×0.25 · Cap×0.25 · Cap×0.20 · Col×0.15 · Con×0.15)</h2>
+  <div class="score-grid">
+    {% for c, score in five_cs.breakdown.items() %}
+    <div class="score-card">
+      <div class="c-label">{{ c | capitalize }}</div>
+      <div class="c-score">{{ score | int }}</div>
+      <div class="c-bar-wrap">
+        <div class="c-bar" style="width:{{ score | int }}%;"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Five Cs warnings -->
+  {% if five_cs.explanation %}
+  <ul class="flag-list" style="margin-top:8px;">
+    {% for line in five_cs.explanation %}
+    {% if '⚠' in line %}<li>{{ line }}</li>{% endif %}
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <!-- SHAP explanation -->
+  {% if shap.natural_language_summary %}
+  <h2>AI Explanation (SHAP – {{ shap.source | default('') | replace('_',' ') | title }})</h2>
+  <div class="nl-box">{{ shap.natural_language_summary }}</div>
+  {% endif %}
+
+  {% if shap.top_risk_drivers or shap.top_mitigating_factors %}
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px;">
+    {% if shap.top_risk_drivers %}
+    <div>
+      <h3>Top Risk Drivers</h3>
+      <ul class="risk-list">
+        {% for d in shap.top_risk_drivers %}
+        <li class="risk-up">
+          <strong>{{ d.display | default(d.feature) }}</strong>
+          &nbsp;=&nbsp; {{ d.value }}
+          &nbsp;&nbsp;<em>SHAP: +{{ d.shap | round(4) }}</em>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if shap.top_mitigating_factors %}
+    <div>
+      <h3>Mitigating Factors</h3>
+      <ul class="risk-list">
+        {% for m in shap.top_mitigating_factors %}
+        <li class="risk-down">
+          <strong>{{ m.display | default(m.feature) }}</strong>
+          &nbsp;=&nbsp; {{ m.value }}
+          &nbsp;&nbsp;<em>SHAP: {{ m.shap | round(4) }}</em>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════
+     §7  LOAN RECOMMENDATION
+═════════════════════════════════════════════════════════ -->
+  <h1 class="page-break">7. Loan Recommendation</h1>
+
+  <!-- Decision Banner -->
+  <div class="decision-banner decision-{{ loan_rec.decision | default(decision) | default('NA') }}" style="margin-bottom:14px;">
+    <div>
+      <div class="dec-label">Final Credit Decision</div>
+      <div class="dec-text">{{ loan_rec.decision | default(decision) | default('PENDING') | replace('_', ' ') }}</div>
+    </div>
+    <div class="grade-badge">{{ grade | default('—') }}</div>
+  </div>
+
+  <!-- Pricing Summary Table -->
+  {% if loan_rec.interest_rate_pct and loan_rec.interest_rate_pct > 0 %}
+  <h2>Loan Structure &amp; Pricing</h2>
+  <table>
+    <thead><tr><th>Parameter</th><th>Value</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Recommended Limit</strong></td>
+        <td><strong>{{ loan_rec.recommended_limit_fmt | default('N/A') }}</strong></td>
+        <td>DSCR-adjusted capacity vs. collateral cover</td>
+      </tr>
+      <tr>
+        <td>Requested Amount</td>
+        <td>{{ company.loan_amount | default('N/A') }}</td>
+        <td>As applied by borrower</td>
+      </tr>
+      <tr>
+        <td>Base Lending Rate</td>
+        <td>{{ loan_rec.base_rate_pct | default(9.5) }}% p.a.</td>
+        <td>Repo-linked benchmark rate</td>
+      </tr>
+      <tr>
+        <td>Risk Spread</td>
+        <td>{{ loan_rec.spread_pct | default(0) | round(2) }}% p.a.</td>
+        <td>{{ loan_rec.risk_category | default('Medium') }} risk tier premium</td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong>All-In Interest Rate</strong></td>
+        <td><strong>{{ loan_rec.interest_rate_pct | default(0) | round(2) }}% p.a.</strong></td>
+        <td>Base Rate + Spread</td>
+      </tr>
+      <tr>
+        <td>Recommended Tenor</td>
+        <td>{{ loan_rec.tenor_months | default(60) }} months ({{ (loan_rec.tenor_months | default(60)) // 12 }} years)</td>
+        <td>Based on risk category and DSCR comfort</td>
+      </tr>
+      <tr>
+        <td>Risk Category</td>
+        <td>{{ loan_rec.risk_category | default(ml.risk_category) | default('N/A') }}</td>
+        <td>ML model + Five Cs composite</td>
+      </tr>
+      <tr>
+        <td>Default Probability (ML)</td>
+        <td>{{ (loan_rec.default_probability | default(0) * 100) | round(1) }}%</td>
+        <td>XGBoost classifier prediction</td>
+      </tr>
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- Decision Rationale -->
+  {% if loan_rec.rationale %}
+  <h2>Decision Rationale</h2>
+  <div class="rec-box {% if loan_rec.decision == 'APPROVE' %}approve{% elif loan_rec.decision == 'REJECT' %}reject{% else %}cond{% endif %}">
+    {{ loan_rec.rationale }}
+  </div>
+  {% endif %}
+
+  <!-- Rejection Reasons -->
+  {% if loan_rec.rejection_reasons and loan_rec.rejection_reasons | length > 0 %}
+  <h2>Rejection Reasons</h2>
+  <div class="rec-box reject">
+    <ol style="margin:0;padding-left:18px;">
+      {% for reason in loan_rec.rejection_reasons %}
+      <li style="margin-bottom:6px;">{{ reason }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endif %}
+
+  <!-- Conditions Precedent (from LoanRecommender) -->
+  {% if loan_rec.conditions_list and loan_rec.conditions_list | length > 0 %}
+  <h2>Conditions Precedent</h2>
+  <div class="rec-box cond">
+    <ol style="margin:0;padding-left:18px;">
+      {% for cond in loan_rec.conditions_list %}
+      <li style="margin-bottom:6px;">{{ cond }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% elif conditions %}
+  <h2>Loan Conditions / Covenants</h2>
+  <div class="rec-box {% if decision == 'APPROVE' %}approve{% elif decision == 'REJECT' %}reject{% else %}cond{% endif %}">
+    {{ conditions }}
+  </div>
+  {% else %}
+  <p><em>No specific conditions documented.</em></p>
+  {% endif %}
+
+  <!-- Qualitative Adjustments (Primary Insights) -->
+  {% if qual and qual.signal_count and qual.signal_count > 0 %}
+  <h2>Primary Insights &amp; Qualitative Adjustments</h2>
+  <div class="rec-box" style="border-left:3px solid #6366f1;">
+    <p><strong>{{ qual.signal_count }} qualitative signal(s)</strong> detected from field notes and management due diligence.</p>
+    {% if qual.summary %}<p style="margin-top:6px;">{{ qual.summary }}</p>{% endif %}
+    {% if qual.score_deltas %}
+    <table style="margin-top:10px;font-size:8.5pt;">
+      <thead><tr><th>Five C Component</th><th>Score Adjustment</th></tr></thead>
+      <tbody>
+        {% for component, delta in qual.score_deltas.items() %}
+        <tr>
+          <td>{{ component | title }}</td>
+          <td style="color: {% if delta > 0 %}#16a34a{% else %}#dc2626{% endif %}; font-weight:600;">
+            {{ "+" if delta > 0 else "" }}{{ delta | round(1) }} pts
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+    {% if qual.llm_used %}<p style="margin-top:8px;font-size:7.5pt;color:#6366f1;">* Enhanced with LLM semantic analysis</p>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if remarks %}
+  <h2>Credit Officer Remarks</h2>
+  <div class="rec-box">{{ remarks }}</div>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════════════════════════
+     DISCLAIMER FOOTER
+═════════════════════════════════════════════════════════ -->
+  <div class="cam-footer">
+    This Credit Appraisal Memo was generated by <strong>Intelli-Credit {{ app_version }}</strong> on {{ prepared_date
+    }}.<br>
+    All AI-generated outputs are advisory in nature and must be <strong>reviewed and approved by a qualified credit
+      officer</strong>
+    before any lending decision is made. This document is <strong>strictly confidential</strong> and intended solely for
+    authorised banking and credit professionals. Unauthorised disclosure is prohibited.
+  </div>
+
+</body>
+
+</html>

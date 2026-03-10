@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Stage 5 – Primary Insights | Intelli-Credit</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Inter,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:#1e293b;padding:1.5rem 1rem;border-right:1px solid #334155}
+  .sidebar h3{font-size:.85rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+  .step{display:flex;align-items:center;gap:.5rem;padding:.4rem .6rem;border-radius:6px;font-size:.875rem;margin-bottom:.25rem}
+  .step.active{background:#0ea5e920;color:#38bdf8;font-weight:600}
+  .step.done{color:#86efac}
+  .step.pending{color:#64748b}
+  .main{margin-left:240px;padding:2rem 2.5rem}
+  .hero{background:linear-gradient(135deg,#1e3a5f 0%,#0ea5e9 100%);border-radius:12px;padding:1.5rem 2rem;margin-bottom:2rem}
+  .hero h1{font-size:1.9rem;font-weight:700}
+  .hero p{margin-top:.4rem;opacity:.9}
+  .section-title{font-size:1.3rem;font-weight:700;color:#f1f5f9;margin-bottom:1.2rem}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+  .two-col{display:grid;grid-template-columns:2fr 1.2fr;gap:1.5rem}
+  .notes-box{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:1.25rem;font-size:.85rem;line-height:1.75;color:#cbd5e1;font-family:monospace;min-height:260px;white-space:pre-line}
+  .signal-card{border-radius:8px;padding:.85rem 1rem;margin-bottom:.6rem;border-left:4px solid}
+  .sig-critical{background:#7c1d1d18;border-color:#ef4444;color:#fca5a5}
+  .sig-high{background:#7c3f0018;border-color:#f59e0b;color:#fde68a}
+  .sig-medium{background:#1d4e7c18;border-color:#60a5fa;color:#93c5fd}
+  .sig-low{background:#16a34a18;border-color:#22c55e;color:#86efac}
+  .sig-label{font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem}
+  .sig-text{font-size:.85rem}
+  .score-adj-row{display:flex;align-items:center;justify-content:space-between;padding:.6rem .75rem;background:#0f172a;border-radius:6px;margin-bottom:.4rem;font-size:.85rem}
+  .adj-val.up{color:#86efac;font-weight:700}
+  .adj-val.down{color:#f87171;font-weight:700}
+  .adj-val.flat{color:#94a3b8;font-weight:700}
+  .summary-box{background:#0f172a;border:1px solid #0ea5e940;border-radius:10px;padding:1.25rem;font-size:.875rem;line-height:1.7;color:#e2e8f0;margin-top:.5rem}
+  .summary-box blockquote{border-left:3px solid #0ea5e9;padding-left:1rem;margin:0;color:#7dd3fc;font-style:italic}
+  .five-cs-mini{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin-top:1rem}
+  .cs{background:#0f172a;border-radius:8px;padding:.75rem;text-align:center;border:1px solid #334155}
+  .cs-icon{font-size:1.2rem}
+  .cs-name{font-size:.7rem;color:#94a3b8;margin:.2rem 0}
+  .cs-score{font-size:1.2rem;font-weight:700;color:#38bdf8}
+  .cs-adj{font-size:.72rem;color:#f87171}
+  .cs-adj.pos{color:#86efac}
+  .btn-primary{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border:none;padding:.7rem 1.75rem;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <img src="https://placehold.co/220x52/0f172a/38bdf8?text=Intelli-Credit" style="width:100%;border-radius:8px;margin-bottom:1rem"/>
+  <hr style="border-color:#334155;margin:0 0 1rem"/>
+  <h3>🚦 Pipeline Progress</h3>
+  <div class="step done">✅ 1. Document Upload</div>
+  <div class="step done">✅ 2. Financials & Scoring</div>
+  <div class="step done">✅ 3. Research Intelligence</div>
+  <div class="step done">✅ 4. Fraud Detection</div>
+  <div class="step active">⏳ 5. Primary Insights</div>
+  <div class="step pending">⏳ 6. Loan Recommendation</div>
+  <div class="step pending">⏳ 7. AI Explainability & CAM</div>
+</div>
+
+<div class="main">
+  <div class="hero">
+    <h1>🏦 Intelli-Credit Appraisal Pipeline</h1>
+    <p>Rajan Textiles Pvt Ltd &nbsp;|&nbsp; Primary Insights — Field Notes Portal</p>
+  </div>
+
+  <div class="section-title">📋 Stage 5 — Primary Insights: Field Notes Portal</div>
+
+  <p style="font-size:.9rem;color:#94a3b8;margin-bottom:1.5rem"><em>Qualitative observations from factory visits, management interviews, and collateral inspections. AI analyses and adjusts credit scores.</em></p>
+
+  <div class="two-col">
+    <!-- Notes Input -->
+    <div class="card">
+      <div style="font-size:1rem;font-weight:600;margin-bottom:.75rem">📝 Credit Officer Field Notes</div>
+      <div class="notes-box">Factory Visit (15 Feb 2024):
+- Factory operating at 35% capacity. Seasonal demand slowdown cited.
+- Equipment appears dated (2008 vintage). Some machines under maintenance.
+- Labour headcount: 80 vs 120 reported. Labour union issues noted.
+- Promoter was cooperative and transparent.
+
+Management Interview:
+- MD Rajesh Kumar — 18 years industry experience, good track record.
+- Confirmed export order ₹8 Cr (UAE buyer) — PO copy verified.
+- No previous default with any lender confirmed by banker interaction.
+
+Collateral Inspection:
+- Factory land &amp; building valued ₹12 Cr by bank-approved valuer.
+- No encumbrance; title is clear.
+
+Risk Observations:
+- Sector facing headwinds from Chinese competition.
+- Industry-level GST notice issued to competitor (Q3 FY24).</div>
+      <button class="btn-primary" style="margin-top:1rem">🧠 Analyse with AI</button>
+    </div>
+
+    <!-- Signals + Score Adjustments -->
+    <div>
+      <div class="card">
+        <div style="font-size:1rem;font-weight:600;margin-bottom:.75rem">🚦 Detected Risk Signals</div>
+        <div class="signal-card sig-high">
+          <div class="sig-label">🟠 HIGH — Operational</div>
+          <div class="sig-text">Factory utilisation only 35% — capacity underuse; labour headcount gap of 40 staff</div>
+        </div>
+        <div class="signal-card sig-medium">
+          <div class="sig-label">🔵 MEDIUM — Industry</div>
+          <div class="sig-text">Chinese import competition creating sector margin compression headwinds</div>
+        </div>
+        <div class="signal-card sig-low">
+          <div class="sig-label">🟢 LOW — Positive</div>
+          <div class="sig-text">Confirmed export order ₹8 Cr; no default history; clear collateral title</div>
+        </div>
+        <div class="signal-card sig-low">
+          <div class="sig-label">🟢 LOW — Management Quality</div>
+          <div class="sig-text">MD with 18-year track record; cooperative and transparent during visit</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:1rem;font-weight:600;margin-bottom:.75rem">📐 Score Adjustments (Five Cs)</div>
+        <div class="score-adj-row"><span>👤 Character</span><span class="adj-val up">+4 pts</span></div>
+        <div class="score-adj-row"><span>⚙️ Capacity</span><span class="adj-val down">-6 pts</span></div>
+        <div class="score-adj-row"><span>💰 Capital</span><span class="adj-val flat">+0 pts</span></div>
+        <div class="score-adj-row"><span>🏛️ Collateral</span><span class="adj-val up">+5 pts</span></div>
+        <div class="score-adj-row"><span>🌐 Conditions</span><span class="adj-val down">-3 pts</span></div>
+        <div style="font-size:.8rem;color:#64748b;margin-top:.5rem">Net Adjustment: <strong style="color:#fde68a">–0 pts (balanced)</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adjusted Five-Cs -->
+  <div class="card">
+    <div style="font-size:1rem;font-weight:600;margin-bottom:.5rem">🎯 Qualitatively Adjusted Five-Cs Scores</div>
+    <div class="five-cs-mini">
+      <div class="cs"><div class="cs-icon">👤</div><div class="cs-name">Character</div><div class="cs-score">82</div><div class="cs-adj pos">+4 from notes</div></div>
+      <div class="cs"><div class="cs-icon">⚙️</div><div class="cs-name">Capacity</div><div class="cs-score">66</div><div class="cs-adj">-6 from visits</div></div>
+      <div class="cs"><div class="cs-icon">💰</div><div class="cs-name">Capital</div><div class="cs-score">65</div><div class="cs-adj" style="color:#64748b">No change</div></div>
+      <div class="cs"><div class="cs-icon">🏛️</div><div class="cs-name">Collateral</div><div class="cs-score">85</div><div class="cs-adj pos">+5 from inspect</div></div>
+      <div class="cs"><div class="cs-icon">🌐</div><div class="cs-name">Conditions</div><div class="cs-score">58</div><div class="cs-adj">-3 from sector</div></div>
+    </div>
+  </div>
+
+  <!-- AI Summary -->
+  <div class="card">
+    <div style="font-size:1rem;font-weight:600;margin-bottom:.75rem">🤖 AI-Generated Narrative Summary</div>
+    <div class="summary-box">
+      <blockquote>"Rajan Textiles Pvt Ltd demonstrates sound management character with an experienced MD and a clean credit history. However, the factory visit reveals operational concerns — utilisation at 35% and a significant headcount discrepancy warrant monitoring. The collateral position is strong with clear title and a bank-approved valuation of ₹12 Cr. Sector conditions are deteriorating due to Chinese competition, but the confirmed ₹8 Cr export order partially offsets this risk. Overall, qualitative factors result in a marginally neutral adjustment to the quantitative score. Recommend proceeding with conditional approval."</blockquote>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Stage 2 – Financial Analysis & Credit Scoring | Intelli-Credit</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Inter,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:#1e293b;padding:1.5rem 1rem;border-right:1px solid #334155}
+  .sidebar h3{font-size:.85rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+  .step{display:flex;align-items:center;gap:.5rem;padding:.4rem .6rem;border-radius:6px;font-size:.875rem;margin-bottom:.25rem}
+  .step.active{background:#0ea5e920;color:#38bdf8;font-weight:600}
+  .step.done{color:#86efac}
+  .step.pending{color:#64748b}
+  .main{margin-left:240px;padding:2rem 2.5rem}
+  .hero{background:linear-gradient(135deg,#1e3a5f 0%,#0ea5e9 100%);border-radius:12px;padding:1.5rem 2rem;margin-bottom:2rem}
+  .hero h1{font-size:1.9rem;font-weight:700}
+  .hero p{margin-top:.4rem;opacity:.9}
+  .section-title{font-size:1.3rem;font-weight:700;color:#f1f5f9;margin-bottom:1.2rem}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+  .metrics-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem}
+  .metric{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:1.2rem 1rem;text-align:center}
+  .metric .label{font-size:.75rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+  .metric .value{font-size:1.6rem;font-weight:700;color:#f1f5f9}
+  .metric .value.green{color:#86efac}
+  .metric .value.red{color:#f87171}
+  .metric .value.yellow{color:#fde68a}
+  table{width:100%;border-collapse:collapse;font-size:.875rem}
+  th{background:#0f172a;color:#94a3b8;font-weight:600;padding:.75rem 1rem;text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+  td{padding:.7rem 1rem;border-bottom:1px solid #1e293b}
+  tr.green td{background:#16a34a18}
+  tr.yellow td{background:#ca8a0415}
+  tr.red td{background:#dc262618}
+  .status-green{color:#86efac;font-weight:600}
+  .status-yellow{color:#fde68a;font-weight:600}
+  .status-red{color:#f87171;font-weight:600}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+  .alert-box{padding:1rem 1.25rem;border-radius:8px;font-size:.875rem;margin-bottom:.75rem}
+  .alert-error{background:#dc262620;border:1px solid #dc262640;color:#fca5a5}
+  .alert-warn{background:#ca8a0420;border:1px solid #ca8a0440;color:#fde68a}
+  .alert-success{background:#16a34a20;border:1px solid #16a34a40;color:#86efac}
+  .score-circle{display:flex;align-items:center;justify-content:center;gap:2rem;margin-top:1rem}
+  .circle{width:90px;height:90px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700}
+  .circle.good{background:#16a34a25;border:3px solid #22c55e;color:#86efac}
+  .circle.fair{background:#ca8a0425;border:3px solid #eab308;color:#fde68a}
+  .circle.poor{background:#dc262625;border:3px solid #ef4444;color:#f87171}
+  .circle .num{font-size:1.4rem}
+  .circle .lbl{font-size:.65rem;opacity:.8}
+  .five-cs-row{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin-top:1rem}
+  .cs-card{background:#0f172a;border-radius:10px;padding:1rem;text-align:center;border:1px solid #334155}
+  .cs-card .icon{font-size:1.4rem}
+  .cs-card .name{font-size:.75rem;color:#94a3b8;margin:.3rem 0}
+  .cs-card .score{font-size:1.5rem;font-weight:700;color:#38bdf8}
+  .cs-bar{background:#1e293b;height:6px;border-radius:3px;margin-top:.4rem}
+  .cs-fill{height:6px;border-radius:3px;background:linear-gradient(90deg,#0ea5e9,#6366f1)}
+  hr{border:0;height:1px;background:linear-gradient(to right,transparent,#0ea5e950,transparent);margin:2rem 0}
+  .chart-wrap{position:relative;height:300px}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <img src="https://placehold.co/220x52/0f172a/38bdf8?text=Intelli-Credit" style="width:100%;border-radius:8px;margin-bottom:1rem"/>
+  <hr style="border-color:#334155;margin:0 0 1rem"/>
+  <h3>🚦 Pipeline Progress</h3>
+  <div class="step done">✅ 1. Document Upload</div>
+  <div class="step active">⏳ 2. Financials & Scoring</div>
+  <div class="step pending">⏳ 3. Research Intelligence</div>
+  <div class="step pending">⏳ 4. Fraud Detection</div>
+  <div class="step pending">⏳ 5. Primary Insights</div>
+  <div class="step pending">⏳ 6. Loan Recommendation</div>
+  <div class="step pending">⏳ 7. AI Explainability & CAM</div>
+  <hr style="border-color:#334155;margin:1rem 0"/>
+  <p style="font-size:.7rem;color:#475569">⚠️ Authorised professionals only.</p>
+</div>
+
+<div class="main">
+  <div class="hero">
+    <h1>🏦 Intelli-Credit Appraisal Pipeline</h1>
+    <p>Rajan Textiles Pvt Ltd &nbsp;|&nbsp; CIN: U17110MH2005PTC152871 &nbsp;|&nbsp; FY 2023-24</p>
+  </div>
+
+  <div class="section-title">📊 Stage 2 — Financial Analysis & Credit Scoring</div>
+
+  <!-- Key Figures -->
+  <div class="metrics-row">
+    <div class="metric"><div class="label">Revenue</div><div class="value">₹142.8 Cr</div></div>
+    <div class="metric"><div class="label">Net Profit</div><div class="value green">₹8.4 Cr</div></div>
+    <div class="metric"><div class="label">EBITDA</div><div class="value green">₹18.6 Cr</div></div>
+    <div class="metric"><div class="label">Total Assets</div><div class="value">₹97.3 Cr</div></div>
+    <div class="metric"><div class="label">Total Debt</div><div class="value yellow">₹52.1 Cr</div></div>
+  </div>
+  <hr/>
+
+  <!-- Alerts -->
+  <div class="alert-warn">⚠ D/E Ratio = 1.87 — Exceeds maximum threshold of 1.75.</div>
+  <div class="alert-success">✅ DSCR = 1.42 — Above minimum threshold. Debt service coverage is adequate.</div>
+
+  <!-- Ratio Scorecard -->
+  <div class="card">
+    <div style="font-size:1rem;font-weight:600;margin-bottom:1rem">📋 Financial Ratio Scorecard</div>
+    <table>
+      <thead><tr><th>Ratio</th><th>Value</th><th>Benchmark</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr class="green"><td>Current Ratio</td><td>1.72</td><td>> 1.25</td><td class="status-green">✅ Healthy</td></tr>
+        <tr class="green"><td>Quick Ratio</td><td>1.18</td><td>> 1.00</td><td class="status-green">✅ Healthy</td></tr>
+        <tr class="green"><td>DSCR</td><td>1.42</td><td>> 1.25</td><td class="status-green">✅ Adequate</td></tr>
+        <tr class="yellow"><td>Debt-to-Equity</td><td>1.87</td><td>< 1.75</td><td class="status-yellow">⚠️ Elevated</td></tr>
+        <tr class="green"><td>Interest Coverage (ICR)</td><td>3.21</td><td>> 2.50</td><td class="status-green">✅ Healthy</td></tr>
+        <tr class="green"><td>EBITDA Margin</td><td>13.03%</td><td>> 10%</td><td class="status-green">✅ Healthy</td></tr>
+        <tr class="green"><td>Net Profit Margin</td><td>5.88%</td><td>> 4%</td><td class="status-green">✅ Adequate</td></tr>
+        <tr class="green"><td>Return on Equity (ROE)</td><td>16.4%</td><td>> 12%</td><td class="status-green">✅ Healthy</td></tr>
+        <tr class="yellow"><td>Debt to Assets</td><td>0.54</td><td>< 0.50</td><td class="status-yellow">⚠️ Moderately High</td></tr>
+        <tr class="red"><td>Inventory Turnover</td><td>3.1x</td><td>> 5x</td><td class="status-red">❌ Below Benchmark</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Charts + Five Cs -->
+  <div class="two-col">
+    <div class="card">
+      <div style="font-size:1rem;font-weight:600;margin-bottom:1rem">🕸️ Ratio Radar Chart</div>
+      <div class="chart-wrap"><canvas id="radar"></canvas></div>
+    </div>
+    <div class="card">
+      <div style="font-size:1rem;font-weight:600;margin-bottom:1rem">📈 Revenue Trend (3Y)</div>
+      <div class="chart-wrap"><canvas id="bar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Five Cs + ML -->
+  <div class="card">
+    <div style="font-size:1rem;font-weight:600;margin-bottom:.5rem">🎯 Five-Cs Credit Score &amp; ML Model</div>
+    <div class="five-cs-row">
+      <div class="cs-card"><div class="icon">👤</div><div class="name">Character</div><div class="score">78</div><div class="cs-bar"><div class="cs-fill" style="width:78%"></div></div></div>
+      <div class="cs-card"><div class="icon">⚙️</div><div class="name">Capacity</div><div class="score">72</div><div class="cs-bar"><div class="cs-fill" style="width:72%"></div></div></div>
+      <div class="cs-card"><div class="icon">💰</div><div class="name">Capital</div><div class="score">65</div><div class="cs-bar"><div class="cs-fill" style="width:65%"></div></div></div>
+      <div class="cs-card"><div class="icon">🏛️</div><div class="name">Collateral</div><div class="score">80</div><div class="cs-bar"><div class="cs-fill" style="width:80%"></div></div></div>
+      <div class="cs-card"><div class="icon">🌐</div><div class="name">Conditions</div><div class="score">61</div><div class="cs-bar"><div class="cs-fill" style="width:61%"></div></div></div>
+    </div>
+    <div class="score-circle" style="margin-top:1.5rem">
+      <div style="text-align:center">
+        <div style="font-size:.8rem;color:#94a3b8;margin-bottom:.5rem">Five-Cs Composite</div>
+        <div class="circle fair"><span class="num">71</span><span class="lbl">/100</span></div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:.8rem;color:#94a3b8;margin-bottom:.5rem">ML Default Probability</div>
+        <div class="circle good"><span class="num">18%</span><span class="lbl">Low Risk</span></div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:.8rem;color:#94a3b8;margin-bottom:.5rem">Final Credit Score</div>
+        <div class="circle fair"><span class="num">69</span><span class="lbl">/100</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const rOpts = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{beginAtZero:true,max:100,ticks:{color:'#64748b',font:{size:9}},pointLabels:{color:'#94a3b8',font:{size:10}},grid:{color:'#334155'},angleLines:{color:'#334155'}}}};
+new Chart(document.getElementById('radar'),{type:'radar',data:{labels:['DSCR','Current Ratio','EBITDA Margin','ICR','ROE'],datasets:[{data:[71,86,100,64,80],backgroundColor:'rgba(14,165,233,0.15)',borderColor:'#0ea5e9',borderWidth:2,pointBackgroundColor:'#0ea5e9'}]},options:rOpts});
+
+const bOpts = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#94a3b8'},grid:{color:'#1e293b'}},y:{ticks:{color:'#94a3b8',callback:v=>v+'Cr'},grid:{color:'#334155'}}}};
+new Chart(document.getElementById('bar'),{type:'bar',data:{labels:['FY22','FY23','FY24'],datasets:[{data:[108.2,127.4,142.8],backgroundColor:['rgba(14,165,233,0.5)','rgba(14,165,233,0.7)','rgba(14,165,233,0.9)'],borderRadius:6}]},options:bOpts});
+</script>
+</body>
+</html>

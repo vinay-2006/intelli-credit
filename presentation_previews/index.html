@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Intelli-Credit — Hackathon Preview Index</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Inter,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:3rem 2rem}
+  .logo{font-size:2.8rem;font-weight:900;background:linear-gradient(135deg,#38bdf8,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.4rem}
+  .subtitle{color:#64748b;font-size:1rem;margin-bottom:.5rem}
+  .company-tag{background:#0ea5e920;border:1px solid #0ea5e940;color:#38bdf8;padding:.3rem 1rem;border-radius:20px;font-size:.85rem;font-weight:600;margin-bottom:2.5rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;width:100%;max-width:1000px}
+  .stage-card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:1.5rem;cursor:pointer;transition:.2s;text-decoration:none;color:inherit;display:block}
+  .stage-card:hover{border-color:#0ea5e9;transform:translateY(-3px);box-shadow:0 8px 30px rgba(14,165,233,.2)}
+  .stage-num{font-size:.75rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+  .stage-icon{font-size:2rem;margin-bottom:.75rem}
+  .stage-title{font-size:1.05rem;font-weight:700;color:#f1f5f9;margin-bottom:.4rem}
+  .stage-desc{font-size:.82rem;color:#64748b;line-height:1.5}
+  .open-btn{display:inline-block;margin-top:.85rem;padding:.4rem .9rem;background:#0ea5e920;border:1px solid #0ea5e940;border-radius:6px;color:#38bdf8;font-size:.78rem;font-weight:600}
+  .footer{margin-top:2.5rem;font-size:.75rem;color:#334155;text-align:center}
+  .badge{display:inline-block;padding:.15rem .5rem;border-radius:12px;font-size:.65rem;font-weight:700;background:#ca8a0425;color:#fde68a;margin-left:.4rem}
+</style>
+</head>
+<body>
+
+<div class="logo">🏦 Intelli-Credit</div>
+<div class="subtitle">AI-Powered Corporate Credit Appraisal Engine</div>
+<div class="company-tag">Dummy Data: Rajan Textiles Pvt Ltd &nbsp;|&nbsp; Hackathon Prototype 2026</div>
+
+<div class="grid">
+
+  <a href="stage1_document_upload.html" class="stage-card">
+    <div class="stage-num">Stage 1</div>
+    <div class="stage-icon">📂</div>
+    <div class="stage-title">Document Upload</div>
+    <div class="stage-desc">Upload Balance Sheet, P&L, GST Returns, Bank Statements &amp; ITR. Multi-format support (PDF / CSV / XLSX / XML).</div>
+    <div class="open-btn">Open Preview →</div>
+  </a>
+
+  <a href="stage2_financial_analysis.html" class="stage-card">
+    <div class="stage-num">Stage 2</div>
+    <div class="stage-icon">📊</div>
+    <div class="stage-title">Financial Analysis & Credit Scoring</div>
+    <div class="stage-desc">Key figures, ratio scorecard, radar chart, Five-Cs model, XGBoost ML credit score &amp; anomaly alerts.</div>
+    <div class="open-btn">Open Preview →</div>
+  </a>
+
+  <a href="stage3_research_intelligence.html" class="stage-card">
+    <div class="stage-num">Stage 3</div>
+    <div class="stage-icon">🔍</div>
+    <div class="stage-title">Research Intelligence</div>
+    <div class="stage-desc">Auto-crawled news (NLP sentiment), litigation discovery, MCA21 regulatory compliance, red flag detection.</div>
+    <div class="open-btn">Open Preview →</div>
+  </a>
+
+  <a href="stage4_fraud_detection.html" class="stage-card">
+    <div class="stage-num">Stage 4</div>
+    <div class="stage-icon">🕸️</div>
+    <div class="stage-title">Network Graph & Fraud Detection</div>
+    <div class="stage-desc">GST circular trading graph analysis, shell entity detection, promoter network map, fraud risk score.</div>
+    <div class="open-btn">Open Preview →</div>
+  </a>
+
+  <a href="stage5_primary_insights.html" class="stage-card">
+    <div class="stage-num">Stage 5 <span class="badge">NEW</span></div>
+    <div class="stage-icon">📋</div>
+    <div class="stage-title">Primary Insights Portal</div>
+    <div class="stage-desc">Credit officer field notes from factory visits &amp; management interviews. AI risk signal extraction &amp; score adjustment.</div>
+    <div class="open-btn">Open Preview →</div>
+  </a>
+
+  <a href="stage6_loan_recommendation.html" class="stage-card">
+    <div class="stage-num">Stage 6 <span class="badge">NEW</span></div>
+    <div class="stage-icon">🏦</div>
+    <div class="stage-title">Loan Recommendation Engine</div>
+    <div class="stage-desc">Decision banner (Approve / Conditional / Reject), recommended limit, risk-adjusted pricing, conditions precedent.</div>
+    <div class="open-btn">Open Preview →</div>
+  </a>
+
+  <a href="stage7_shap_cam.html" class="stage-card" style="grid-column: span 1">
+    <div class="stage-num">Stage 7</div>
+    <div class="stage-icon">🧠</div>
+    <div class="stage-title">AI Explainability & CAM Download</div>
+    <div class="stage-desc">SHAP waterfall &amp; feature importance, contribution table, full Credit Appraisal Memo (CAM) PDF generation.</div>
+    <div class="open-btn">Open Preview →</div>
+  </a>
+
+</div>
+
+<div class="footer">
+  Intelli-Credit Prototype &nbsp;|&nbsp; AI-assisted — for authorised credit professionals only &nbsp;|&nbsp; Hackathon Demo Build 2026
+</div>
+
+</body>
+</html>

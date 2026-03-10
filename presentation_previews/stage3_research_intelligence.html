@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Stage 3 – Research Intelligence | Intelli-Credit</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Inter,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:#1e293b;padding:1.5rem 1rem;border-right:1px solid #334155}
+  .sidebar h3{font-size:.85rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+  .step{display:flex;align-items:center;gap:.5rem;padding:.4rem .6rem;border-radius:6px;font-size:.875rem;margin-bottom:.25rem}
+  .step.active{background:#0ea5e920;color:#38bdf8;font-weight:600}
+  .step.done{color:#86efac}
+  .step.pending{color:#64748b}
+  .main{margin-left:240px;padding:2rem 2.5rem}
+  .hero{background:linear-gradient(135deg,#1e3a5f 0%,#0ea5e9 100%);border-radius:12px;padding:1.5rem 2rem;margin-bottom:2rem}
+  .hero h1{font-size:1.9rem;font-weight:700}
+  .hero p{margin-top:.4rem;opacity:.9}
+  .section-title{font-size:1.3rem;font-weight:700;color:#f1f5f9;margin-bottom:1.2rem}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+  .risk-banner{padding:1rem 1.5rem;border-radius:10px;font-size:1rem;font-weight:600;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem}
+  .risk-medium{background:#ca8a0425;border:1px solid #ca8a0460;color:#fde68a}
+  .badge{display:inline-block;padding:.2rem .6rem;border-radius:20px;font-size:.7rem;font-weight:700;margin-left:.5rem}
+  .badge-pos{background:#16a34a30;color:#86efac}
+  .badge-neg{background:#dc262630;color:#f87171}
+  .badge-neu{background:#334155;color:#94a3b8}
+  .badge-med{background:#ca8a0425;color:#fde68a}
+  .news-item{padding:1rem;border-radius:8px;background:#0f172a;margin-bottom:.75rem;border-left:4px solid #0ea5e9}
+  .news-item.neg{border-left-color:#ef4444}
+  .news-item.pos{border-left-color:#22c55e}
+  .news-item.neu{border-left-color:#64748b}
+  .news-title{font-size:.9rem;font-weight:600;color:#f1f5f9;margin-bottom:.25rem}
+  .news-meta{font-size:.75rem;color:#64748b}
+  .red-flag{background:#dc262618;border:1px solid #dc262640;border-radius:8px;padding:.75rem 1rem;margin-bottom:.5rem;font-size:.875rem;color:#fca5a5}
+  .section-head{font-size:.95rem;font-weight:600;color:#f1f5f9;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+  .lit-item{padding:.75rem 1rem;background:#0f172a;border-radius:8px;margin-bottom:.5rem;font-size:.85rem}
+  .lit-court{color:#94a3b8;font-size:.75rem}
+  .reg-row{display:flex;justify-content:space-between;align-items:center;padding:.6rem .75rem;border-radius:6px;background:#0f172a;margin-bottom:.4rem;font-size:.85rem}
+  .ok{color:#86efac;font-size:.8rem;font-weight:600}
+  .warn{color:#fde68a;font-size:.8rem;font-weight:600}
+  .fail{color:#f87171;font-size:.8rem;font-weight:600}
+  hr{border:0;height:1px;background:linear-gradient(to right,transparent,#0ea5e950,transparent);margin:2rem 0}
+  .metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+  .metric{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:1.2rem 1rem;text-align:center}
+  .metric .label{font-size:.75rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+  .metric .value{font-size:1.5rem;font-weight:700;color:#f1f5f9}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <img src="https://placehold.co/220x52/0f172a/38bdf8?text=Intelli-Credit" style="width:100%;border-radius:8px;margin-bottom:1rem"/>
+  <hr style="border-color:#334155;margin:0 0 1rem"/>
+  <h3>🚦 Pipeline Progress</h3>
+  <div class="step done">✅ 1. Document Upload</div>
+  <div class="step done">✅ 2. Financials & Scoring</div>
+  <div class="step active">⏳ 3. Research Intelligence</div>
+  <div class="step pending">⏳ 4. Fraud Detection</div>
+  <div class="step pending">⏳ 5. Primary Insights</div>
+  <div class="step pending">⏳ 6. Loan Recommendation</div>
+  <div class="step pending">⏳ 7. AI Explainability & CAM</div>
+</div>
+
+<div class="main">
+  <div class="hero">
+    <h1>🏦 Intelli-Credit Appraisal Pipeline</h1>
+    <p>Researching: <strong>Rajan Textiles Pvt Ltd</strong> &nbsp;|&nbsp; GSTIN: 27AAFCR3829F1Z4</p>
+  </div>
+
+  <div class="section-title">🔍 Stage 3 — Research Intelligence</div>
+
+  <div class="risk-banner risk-medium">
+    ⚠️ &nbsp; <span>Overall Research Risk: <strong>MEDIUM</strong> &nbsp; (Composite Score: 38.5 / 100)</span>
+  </div>
+
+  <!-- Summary Metrics -->
+  <div class="metrics-row">
+    <div class="metric"><div class="label">News Articles</div><div class="value">14</div></div>
+    <div class="metric"><div class="label">Litigation Cases</div><div class="value" style="color:#fde68a">2</div></div>
+    <div class="metric"><div class="label">Regulatory Flags</div><div class="value" style="color:#f87171">1</div></div>
+    <div class="metric"><div class="label">Sentiment Score</div><div class="value" style="color:#86efac">+0.34</div></div>
+  </div>
+
+  <!-- Red Flags -->
+  <div class="card">
+    <div class="section-head">🚩 3 Red Flag(s) Detected</div>
+    <div class="red-flag">🔴 Litigation: Labour court dispute filed by 14 ex-employees (Dec 2023) — case pending</div>
+    <div class="red-flag">🔴 MCA Filing: Annual Return (MGT-7) for FY22 filed 47 days late — penalty levied ₹18,000</div>
+    <div class="red-flag" style="border-color:#ca8a0440;color:#fde68a;background:#ca8a0415">🟡 Industry Risk: Chinese textile import surge reported Q3 FY24 — sector margin compression likely</div>
+  </div>
+
+  <div class="two-col">
+    <!-- News -->
+    <div class="card">
+      <div class="section-head">📰 News Intelligence (Latest 5)</div>
+
+      <div class="news-item pos">
+        <div class="news-title">Rajan Textiles bags ₹8 Cr UAE export order <span class="badge badge-pos">Positive</span></div>
+        <div class="news-meta">The Hindu Business Line &nbsp;·&nbsp; Jan 18, 2024</div>
+      </div>
+
+      <div class="news-item neu">
+        <div class="news-title">Maharashtra textile sector growth slows in H2 FY24 <span class="badge badge-neu">Neutral</span></div>
+        <div class="news-meta">Economic Times &nbsp;·&nbsp; Feb 5, 2024</div>
+      </div>
+
+      <div class="news-item neg">
+        <div class="news-title">Labour unrest at Nashik textile units; 3 companies cited <span class="badge badge-neg">Negative</span></div>
+        <div class="news-meta">Deccan Chronicle &nbsp;·&nbsp; Dec 28, 2023</div>
+      </div>
+
+      <div class="news-item pos">
+        <div class="news-title">Rajan Textiles wins MSME Excellence Award 2023 <span class="badge badge-pos">Positive</span></div>
+        <div class="news-meta">Lokmat Times &nbsp;·&nbsp; Oct 11, 2023</div>
+      </div>
+
+      <div class="news-item neu">
+        <div class="news-title">GST Council revises textile rate — partial impact on margins <span class="badge badge-neu">Neutral</span></div>
+        <div class="news-meta">Financial Express &nbsp;·&nbsp; Sep 3, 2023</div>
+      </div>
+    </div>
+
+    <!-- Litigation + Regulatory -->
+    <div style="display:flex;flex-direction:column;gap:1.5rem">
+      <div class="card">
+        <div class="section-head">⚖️ Litigation Cases</div>
+        <div class="lit-item">
+          <div style="font-weight:600;color:#fca5a5">Labour Court — Mumbai</div>
+          <div class="lit-court">Case No. LC/MUM/2023/4418 &nbsp;·&nbsp; Status: <span style="color:#fde68a">Pending</span></div>
+          <div style="font-size:.8rem;color:#94a3b8;margin-top:.25rem">14 ex-employees vs. Rajan Textiles — wrongful termination</div>
+        </div>
+        <div class="lit-item">
+          <div style="font-weight:600;color:#94a3b8">MSME Facilitation Council</div>
+          <div class="lit-court">Case No. MSME/MH/2022/0091 &nbsp;·&nbsp; Status: <span style="color:#86efac">Resolved</span></div>
+          <div style="font-size:.8rem;color:#94a3b8;margin-top:.25rem">Payment dispute with vendor — settled ₹4.2L</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">🏛️ Regulatory Compliance (MCA21)</div>
+        <div class="reg-row"><span>CIN Validation</span><span class="ok">✅ VALID</span></div>
+        <div class="reg-row"><span>Director DIN Status</span><span class="ok">✅ ACTIVE</span></div>
+        <div class="reg-row"><span>Annual Return (MGT-7) FY24</span><span class="ok">✅ Filed On Time</span></div>
+        <div class="reg-row"><span>Annual Return (MGT-7) FY22</span><span class="warn">⚠️ Late by 47 days</span></div>
+        <div class="reg-row"><span>Financial Statements (AOC-4)</span><span class="ok">✅ Filed</span></div>
+        <div class="reg-row"><span>GSTIN Status</span><span class="ok">✅ ACTIVE</span></div>
+        <div class="reg-row"><span>CIBIL / CRILC Default</span><span class="ok">✅ No Default</span></div>
+        <div class="reg-row"><span>Wilful Defaulter List</span><span class="ok">✅ Not Listed</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
